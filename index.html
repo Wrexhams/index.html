@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gifts Battle - Кейсы Pepe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .open-case-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 20px 0;
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .open-case-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .open-case-btn:active {
+            transform: scale(0.95);
+        }
+
+        .prizes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .prize-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .prize-item.rare {
+            border-color: #ffa726;
+            background: linear-gradient(45deg, rgba(255, 167, 38, 0.2), transparent);
+        }
+
+        .prize-item.epic {
+            border-color: #ff6b6b;
+            background: linear-gradient(45deg, rgba(255, 107, 107, 0.2), transparent);
+        }
+
+        .prize-item.legendary {
+            border-color: #ff00ff;
+            background: linear-gradient(45deg, rgba(255, 0, 255, 0.2), transparent);
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px #ff00ff; }
+            50% { box-shadow: 0 0 20px #ff00ff; }
+            100% { box-shadow: 0 0 5px #ff00ff; }
+        }
+
+        .prize-image {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .prize-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .prize-rarity {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 300px;
+            width: 90%;
+            border: 3px solid #ffa726;
+            animation: modalAppear 0.5s ease;
+        }
+
+        @keyframes modalAppear {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .won-prize {
+            font-size: 24px;
+            margin: 20px 0;
+            color: #ffa726;
+        }
+
+        .close-modal {
+            background: #ff6b6b;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .case-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            z-index: 999;
+            display: none;
+        }
+
+        .spinning {
+            animation: spin 0.5s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎁 PEPE CASE BATTLE</h1>
+            <p>Открой кейс и получи уникального Pepe!</p>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">🔥 КОЛЛЕКЦИЯ PEPE</h2>
+            
+            <div class="prizes-grid">
+                <div class="prize-item">
+                    <div class="prize-image">🐸</div>
+                    <div class="prize-name">Pepe Classic</div>
+                    <div class="prize-rarity">Обычный</div>
+                </div>
+                
+                <div class="prize-item rare">
+                    <div class="prize-image">🌟</div>
+                    <div class="prize-name">Pepe Gold</div>
+                    <div class="prize-rarity">Редкий</div>
+                </div>
+                
+                <div class="prize-item epic">
+                    <div class="prize-image">👻</div>
+                    <div class="prize-name">Pepe Ghost</div>
+                    <div class="prize-rarity">Эпический</div>
+                </div>
+                
+                <div class="prize-item legendary">
+                    <div class="prize-image">♾️</div>
+                    <div class="prize-name">Pepe Infinite</div>
+                    <div class="prize-rarity">Легендарный</div>
+                </div>
+
+                <div class="prize-item">
+                    <div class="prize-image">🔮</div>
+                    <div class="prize-name">Pepe Wizard</div>
+                    <div class="prize-rarity">Обычный</div>
+                </div>
+
+                <div class="prize-item rare">
+                    <div class="prize-image">⚡</div>
+                    <div class="prize-name">Pepe Lightning</div>
+                    <div class="prize-rarity">Редкий</div>
+                </div>
+
+                <div class="prize-item epic">
+                    <div class="prize-image">🦄</div>
+                    <div class="prize-name">Pepe Unicorn</div>
+                    <div class="prize-rarity">Эпический</div>
+                </div>
+
+                <div class="prize-item legendary">
+                    <div class="prize-image">👑</div>
+                    <div class="prize-name">Pepe King</div>
+                    <div class="prize-rarity">Легендарный</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="open-case-btn" onclick="openCase()">
+            🎮 ОТКРЫТЬ КЕЙС
+        </button>
+
+        <div class="section">
+            <h2 class="section-title">📊 СТАТИСТИКА</h2>
+            <p>Открыто кейсов: <span id="openedCount">0</span></p>
+            <p>Последний приз: <span id="lastPrize">-</span></p>
+        </div>
+    </div>
+
+    <!-- Анимация открытия кейса -->
+    <div class="case-animation" id="caseAnimation">🎁</div>
+
+    <!-- Модальное окно результата -->
+    <div class="result-modal" id="resultModal">
+        <div class="modal-content">
+            <h2>🎉 ПОЗДРАВЛЯЕМ!</h2>
+            <div class="prize-image" id="wonPrizeImage" style="margin: 20px auto;"></div>
+            <div class="won-prize" id="wonPrizeName"></div>
+            <p>Вы получили:</p>
+            <button class="close-modal" onclick="closeModal()">ЗАБРАТЬ ПРИЗ</button>
+        </div>
+    </div>
+
+    <script>
+        // База данных призов
+        const prizes = [
+            { name: "Pepe Classic", emoji: "🐸", rarity: "common", chance: 30 },
+            { name: "Pepe Gold", emoji: "🌟", rarity: "rare", chance: 20 },
+            { name: "Pepe Ghost", emoji: "👻", rarity: "epic", chance: 15 },
+            { name: "Pepe Infinite", emoji: "♾️", rarity: "legendary", chance: 5 },
+            { name: "Pepe Wizard", emoji: "🔮", rarity: "common", chance: 30 },
+            { name: "Pepe Lightning", emoji: "⚡", rarity: "rare", chance: 20 },
+            { name: "Pepe Unicorn", emoji: "🦄", rarity: "epic", chance: 15 },
+            { name: "Pepe King", emoji: "👑", rarity: "legendary", chance: 5 }
+        ];
+
+        let openedCount = 0;
+
+        function openCase() {
+            // Показываем анимацию
+            const animation = document.getElementById('caseAnimation');
+            animation.style.display = 'block';
+            animation.classList.add('spinning');
+
+            // Блокируем кнопку на время анимации
+            const button = document.querySelector('.open-case-btn');
+            button.disabled = true;
+
+            // Через 2 секунды показываем результат
+            setTimeout(() => {
+                animation.classList.remove('spinning');
+                animation.style.display = 'none';
+                
+                // Выбираем случайный приз
+                const wonPrize = getRandomPrize();
+                
+                // Показываем результат
+                showResult(wonPrize);
+                
+                // Разблокируем кнопку
+                button.disabled = false;
+            }, 2000);
+        }
+
+        function getRandomPrize() {
+            // Суммируем все шансы
+            const totalChance = prizes.reduce((sum, prize) => sum + prize.chance, 0);
+            
+            // Генерируем случайное число
+            let random = Math.random() * totalChance;
+            
+            // Выбираем приз на основе шансов
+            for (const prize of prizes) {
+                random -= prize.chance;
+                if (random <= 0) {
+                    return prize;
+                }
+            }
+            
+            // Возвращаем последний приз на всякий случай
+            return prizes[prizes.length - 1];
+        }
+
+        function showResult(prize) {
+            // Обновляем статистику
+            openedCount++;
+            document.getElementById('openedCount').textContent = openedCount;
+            document.getElementById('lastPrize').textContent = prize.name;
+            
+            // Показываем модальное окно
+            const modal = document.getElementById('resultModal');
+            const prizeImage = document.getElementById('wonPrizeImage');
+            const prizeName = document.getElementById('wonPrizeName');
+            
+            prizeImage.textContent = prize.emoji;
+            prizeName.textContent = prize.name;
+            
+            // Добавляем класс редкости
+            prizeImage.className = 'prize-image';
+            if (prize.rarity === 'rare') prizeImage.classList.add('rare');
+            if (prize.rarity === 'epic') prizeImage.classList.add('epic');
+            if (prize.rarity === 'legendary') prizeImage.classList.add('legendary');
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('resultModal');
+            modal.style.display = 'none';
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('resultModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
